@@ -47,7 +47,16 @@ int main()
         pair<int, int> &p = frequencies[i];
         p1 *= p.first;
     }
-    cout << "p1: " << p1 << endl;
     // Too low: 11884950
     // Too high 51441425
+    cout << "p1: " << p1 << endl;
+
+    long p2 = 1;
+    for (int i = frequencies.size() - TOP_K; i < frequencies.size(); i++)
+    {
+        cout << "Sjekker med i=" << i << endl;
+        pair<int, int> &p = frequencies[i];
+        p2 *= p.first;
+    }
+    cout << "p2: " << p2 << endl;
 }
