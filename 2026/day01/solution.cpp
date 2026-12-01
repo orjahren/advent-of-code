@@ -1,11 +1,6 @@
 #include "bits/stdc++.h"
+#define TOP_K 3
 using namespace std;
-// TODO: Burde være generic
-void printVec(vector<int> &v)
-{
-    for (auto &x : v)
-        cout << x << endl;
-}
 
 int main()
 {
@@ -14,7 +9,8 @@ int main()
     int inp;
     while (cin >> inp)
         nums.push_back(inp);
-    printVec(nums);
+    for (auto &x : nums)
+        cout << x << endl;
     map<int, int> freqMap;
     // TODO: Bedre initialization?
     for (auto &num : nums)
@@ -27,37 +23,31 @@ int main()
         freqMap[num] = currFreq + 1;
     }
     cout << "---" << endl;
-    vector<int> allFreqs;
+    // <id, freq>
+    vector<pair<int, int>> frequencies;
     for (auto &pair : freqMap)
     {
         cout << pair.first << ": " << pair.second << endl;
-        allFreqs.push_back(pair.second);
+        frequencies.push_back(pair);
     }
     cout << "---" << endl;
-    sort(allFreqs.begin(), allFreqs.end());
-    printVec(allFreqs);
-    vector<int> top3Ids;
-    // TODO: lul
-    for (int i = allFreqs.size() - 3; i < allFreqs.size(); i++)
+    // https://stackoverflow.com/a/70659300
+    sort(frequencies.begin(), frequencies.end(), [](const pair<int, int> &p1, const pair<int, int> &p2)
+         {
+        if (p1.second > p2.second) return true;
+        if (p1.second < p2.second) return false;
+        return p1.first < p2.first; });
+    cout << "Sorterte freqs: " << endl;
+    for (auto &x : frequencies)
+        cout << x.first << ": " << x.second << endl;
+    long p1 = 1;
+    for (int i = 0; i < TOP_K; i++)
     {
-        int desiredFreq = allFreqs[i];
-        // Finner ID fra frekvens. Hva med duplikater tho??
-        // TODO: Dette kan obv optimaliseres :hackercat:
-        for (auto &pair : freqMap)
-        {
-            int id = pair.first;
-            int freq = pair.second;
-            if (freq == desiredFreq)
-            {
-                top3Ids.push_back(id);
-                goto ikkeSjekkRestenAvMapet;
-                // TODO: Burde man flagge at man har konsummert denne IDen? Ref uklar spec ved duplikater
-            }
-        }
-    ikkeSjekkRestenAvMapet:
+        cout << "Sjekker med i=" << i << endl;
+        pair<int, int> &p = frequencies[i];
+        p1 *= p.first;
     }
-    cout << "---" << endl;
-    printVec(top3Ids);
-    long p1 = top3Ids[0] * top3Ids[1] * top3Ids[2];
     cout << "p1: " << p1 << endl;
+    // Too low: 11884950
+    // Too high 51441425
 }
