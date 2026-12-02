@@ -6,19 +6,26 @@ class Solution {
 
     public static void main(String[] args) {
         System.out.println("AoC y26 d2");
-        Solution solver = new Solution();
+        final Solution solver = new Solution();
         // final String[] fileNames = new String[]{"example", "input"};
         final String[] fileNames = new String[]{"example"};
         for(final String fileName : fileNames) {
-            int ans = solver.solve(fileName);
-            System.out.println("Answer: " + ans);
+            // TODO: Er dette mønsteret bra?
+            try {
+                final int ans = solver.solve(fileName);
+                System.out.println("Answer: " + ans);
+            } catch (FileNotFoundException e) {
+                System.out.println("Kunne ikke finne fil ved navn " + fileName);
+                e.printStackTrace();
+
+            }
         }
     }
 
     private String getInputByFileName(String fileName) throws FileNotFoundException {
-        File file = new File(fileName);
-        Scanner scanner = new Scanner(file);
-        String input = scanner.nextLine();
+        final File file = new File(fileName);
+        final Scanner scanner = new Scanner(file);
+        final String input = scanner.nextLine();
         scanner.close();
         // file.close(); // TODO: Finnes denne metoden?
         return input;
@@ -26,16 +33,8 @@ class Solution {
     }
 
     // TODO: Implementer løsningen
-    public int solve(String inputFileName) {
-        // TODO: Hvordan ha Nice konstant deklarasjon med try-catch? Kaste exception videre opp?
-        String input = "";
-        try {
-            input = getInputByFileName(inputFileName);
-        } catch (FileNotFoundException e) {
-            System.out.println("Kunne ikke finne fil ved navn " + inputFileName);
-            e.printStackTrace();
-
-        }
+    public int solve(String inputFileName) throws FileNotFoundException {
+        final String input = getInputByFileName(inputFileName);
         System.out.println("Input: " + input);
 
 
