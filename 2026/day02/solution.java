@@ -6,8 +6,11 @@ import java.util.Arrays;
 
 class Solution {
 
+    // TODO: Burde lage et opplegg for å precompute avstand mellom hvert tegn?  Og så bare slå opp i konstant tid
+    private final static char[] sequence = new char[]{'r', 'o', 'y', 'g', 'b', 'v'};
+
     // TODO: Det finnes garra en lib-funksjon for dette?
-    private int findFirstCharIndexAfterIndex(final char[] charArr, char c, int afterIdx) {
+    private int findFirstCharIndexAfterIndex(final char[] charArr, final char c, final int afterIdx) {
         int idx = afterIdx;
         // TODO: Vil man wrappe rundt her?
         while (idx++ < charArr.length)  {
@@ -16,48 +19,41 @@ class Solution {
                return idx;
            }
         }
-        return -1;
+        // Poor man's wrap lul
+        // TODO: Dette vil være en evig rekursjon hvis man spør om en char som ikke inngår i arrayet
+        return findFirstCharIndexAfterIndex(charArr, c, -1);
     }
 
-    // TODO: Implementer løsningen
+    // TODO: Dette kan optimaliseres mye :shrug:
+    private int getDistFromAToB(final char currentChar, final char op) {
+        // TODO: Hva hvis b kommer før a, this is fine?
+        int startIndex = findFirstCharIndexAfterIndex(this.sequence, currentChar, -1);
+        int endIndex = findFirstCharIndexAfterIndex(this.sequence, op, startIndex);
+
+        // TODO: Hva hvis b kommer før a, this is fine?
+        // TODO: abs automagi clutch?
+        return endIndex - startIndex;
+    }
+
+    // TODO: Imlementer løsningen
     private int simulateProgramExecution(final char[] instructions) {
         System.out.println("Skal løse for følgende program:");
         System.out.println(Arrays.toString(instructions));
 
-        // int instructionCounter = 0; // TODO: Denne burde finne første `r`-entry?
-        int instructionCounter = findFirstCharIndexAfterIndex(instructions, 'r', -1);
-
         int cumulativeDistanceMoved = 0;
+        int currentPosInSequence = 0;
 
-        boolean done = false;
-        do {
+        // for (char op : instructions) {
+        for (int i = 0; i < instructions.length - 1; i++) {
+            final char currentChar = instructions[i];
+            final char op = instructions[i + 1];
 
-            final char op = instructions[instructionCounter];
-            System.out.print(op);
-
-            final int distFromCurrToNew = -1;
+            // System.out.print(op);
+            final int distFromCurrToNew = getDistFromAToB(currentChar, op);
+            System.out.println(currentChar + " -> " + op + ": " + distFromCurrToNew);
 
             cumulativeDistanceMoved += distFromCurrToNew;
-
-
-
-            // Sette instrucitonCounter til der man havner etter man har gått?
-            // Dette vil også avklare/løse spm om wrapping
-            // Og "done" kan utledes fra at IC==-1?
-
-
-            //
-            // -------------
-
-            instructionCounter++;
-            instructionCounter %= instructions.length; // TODO: Man vil wrappe yes?
-
-            done = instructionCounter > 10;
-
-        } while (!done);
-
-        System.out.println("");
-
+        }
 
         return cumulativeDistanceMoved;
     }
