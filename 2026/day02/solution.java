@@ -13,7 +13,7 @@ class Solution {
     private int findFirstCharIndexAfterIndex(final char[] charArr, final char c, final int afterIdx) {
         int idx = afterIdx;
         // TODO: Vil man wrappe rundt her?
-        while (idx++ < charArr.length)  {
+        while (++idx < charArr.length)  {
            char candChar = charArr[idx];
            if (candChar == c) {
                return idx;
@@ -21,18 +21,24 @@ class Solution {
         }
         // Poor man's wrap lul
         // TODO: Dette vil være en evig rekursjon hvis man spør om en char som ikke inngår i arrayet
-        return findFirstCharIndexAfterIndex(charArr, c, -1);
+        // TODO: Hvis man wrapper må man legge på et offset :O
+        return findFirstCharIndexAfterIndex(charArr, c, -1) + afterIdx + 1;
     }
 
     // TODO: Dette kan optimaliseres mye :shrug:
     private int getDistFromAToB(final char currentChar, final char op) {
+
+         // Skal man til den samme må man gå en hel runde rundt
+        if (currentChar == op) {
+            return this.sequence.length;
+        }
         // TODO: Hva hvis b kommer før a, this is fine?
         int startIndex = findFirstCharIndexAfterIndex(this.sequence, currentChar, -1);
         int endIndex = findFirstCharIndexAfterIndex(this.sequence, op, startIndex);
 
         // TODO: Hva hvis b kommer før a, this is fine?
         // TODO: abs automagi clutch?
-        return endIndex - startIndex;
+        return Math.abs(endIndex - startIndex);
     }
 
     // TODO: Imlementer løsningen
@@ -42,17 +48,22 @@ class Solution {
 
         int cumulativeDistanceMoved = 0;
         int currentPosInSequence = 0;
+        int instructionCounter = 0;
 
         // for (char op : instructions) {
-        for (int i = 0; i < instructions.length - 1; i++) {
-            final char currentChar = instructions[i];
-            final char op = instructions[i + 1];
+        for (int i = 0; i < instructions.length; i++) {
+            final char currentChar = sequence[instructionCounter];
+            final char op = instructions[i];
 
             // System.out.print(op);
             final int distFromCurrToNew = getDistFromAToB(currentChar, op);
             System.out.println(currentChar + " -> " + op + ": " + distFromCurrToNew);
 
+
             cumulativeDistanceMoved += distFromCurrToNew;
+
+            instructionCounter += distFromCurrToNew;
+            instructionCounter %= this.sequence.length;
         }
 
         return cumulativeDistanceMoved;
@@ -82,7 +93,7 @@ class Solution {
         System.out.println("AoC y26 d2");
         final Solution solver = new Solution();
         // final String[] fileNames = new String[]{"example", "input"};
-        final String[] fileNames = new String[]{"example"};
+        final String[] fileNames = new String[]{"example", "demo1", "demo2", "demo3"};
         // final String[] fileNames = new String[]{"input"};
         for(final String fileName : fileNames) {
             // TODO: Er dette mønsteret bra?
