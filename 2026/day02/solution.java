@@ -1,6 +1,8 @@
 import java.util.Scanner;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Arrays;
+
 
 class Solution {
 
@@ -9,6 +11,7 @@ class Solution {
         final Solution solver = new Solution();
         // final String[] fileNames = new String[]{"example", "input"};
         final String[] fileNames = new String[]{"example"};
+        // final String[] fileNames = new String[]{"input"};
         for(final String fileName : fileNames) {
             // TODO: Er dette mønsteret bra?
             try {
@@ -32,10 +35,15 @@ class Solution {
 
     }
 
+
     // TODO: Implementer løsningen
     public int solve(String inputFileName) throws FileNotFoundException {
         final String input = getInputByFileName(inputFileName);
         System.out.println("Input: " + input);
+
+        final var charArr = input.toCharArray();
+
+        System.out.println(Arrays.toString(charArr));
 
 
         return -1;
