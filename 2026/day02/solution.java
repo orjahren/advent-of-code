@@ -35,19 +35,39 @@ class Solution {
 
     }
 
-
     // TODO: Implementer løsningen
+    private int simulateProgramExecution(final char[] instructions) {
+        System.out.println("Skal løse for følgende program:");
+        System.out.println(Arrays.toString(instructions));
+
+        int instructionCounter = 0; // TODO: Denne burde finne første `r`-entry?
+
+        boolean done = false;
+        do {
+
+            final char op = instructions[instructionCounter];
+            System.out.print(op);
+
+            instructionCounter++;
+            instructionCounter %= instructions.length; // TODO: Man vil wrappe yes?
+
+            done = instructionCounter > 10;
+
+        } while (!done);
+
+        System.out.println("");
+
+
+        return -1;
+    }
+
+
     public int solve(String inputFileName) throws FileNotFoundException {
         final String input = getInputByFileName(inputFileName);
         System.out.println("Input: " + input);
 
-        final var charArr = input.toCharArray();
+        final var instructions = input.toCharArray();
 
-        System.out.println(Arrays.toString(charArr));
-
-
-        return -1;
-
+        return simulateProgramExecution(instructions);
     }
-
 }
