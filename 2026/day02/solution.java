@@ -6,18 +6,48 @@ import java.util.Arrays;
 
 class Solution {
 
+    // TODO: Det finnes garra en lib-funksjon for dette?
+    private int findFirstCharIndexAfterIndex(final char[] charArr, char c, int afterIdx) {
+        int idx = afterIdx;
+        // TODO: Vil man wrappe rundt her?
+        while (idx++ < charArr.length)  {
+           char candChar = charArr[idx];
+           if (candChar == c) {
+               return idx;
+           }
+        }
+        return -1;
+    }
+
     // TODO: Implementer løsningen
     private int simulateProgramExecution(final char[] instructions) {
         System.out.println("Skal løse for følgende program:");
         System.out.println(Arrays.toString(instructions));
 
-        int instructionCounter = 0; // TODO: Denne burde finne første `r`-entry?
+        // int instructionCounter = 0; // TODO: Denne burde finne første `r`-entry?
+        int instructionCounter = findFirstCharIndexAfterIndex(instructions, 'r', -1);
+
+        int cumulativeDistanceMoved = 0;
 
         boolean done = false;
         do {
 
             final char op = instructions[instructionCounter];
             System.out.print(op);
+
+            final int distFromCurrToNew = -1;
+
+            cumulativeDistanceMoved += distFromCurrToNew;
+
+
+
+            // Sette instrucitonCounter til der man havner etter man har gått?
+            // Dette vil også avklare/løse spm om wrapping
+            // Og "done" kan utledes fra at IC==-1?
+
+
+            //
+            // -------------
 
             instructionCounter++;
             instructionCounter %= instructions.length; // TODO: Man vil wrappe yes?
@@ -29,7 +59,7 @@ class Solution {
         System.out.println("");
 
 
-        return -1;
+        return cumulativeDistanceMoved;
     }
 
     private String getInputByFileName(String fileName) throws FileNotFoundException {
