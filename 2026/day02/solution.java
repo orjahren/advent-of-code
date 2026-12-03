@@ -31,11 +31,11 @@ class Solution {
 
         // Skal man til den samme må man gå en hel runde rundt
         if (currentChar == op) {
-            return this.sequence.length;
+            return Solution.sequence.length;
         }
         // TODO: Hva hvis b kommer før a, this is fine?
-        int startIndex = findFirstCharIndexAfterIndex(this.sequence, currentChar, -1);
-        int endIndex = findFirstCharIndexAfterIndex(this.sequence, op, startIndex);
+        int startIndex = findFirstCharIndexAfterIndex(Solution.sequence, currentChar, -1);
+        int endIndex = findFirstCharIndexAfterIndex(Solution.sequence, op, startIndex);
 
         // TODO: Hva hvis b kommer før a, this is fine?
         // TODO: abs automagi clutch?
@@ -63,7 +63,7 @@ class Solution {
             cumulativeDistanceMoved += distFromCurrToNew;
 
             instructionCounter += distFromCurrToNew;
-            instructionCounter %= this.sequence.length;
+            instructionCounter %= Solution.sequence.length;
         }
 
         return cumulativeDistanceMoved;
@@ -74,7 +74,6 @@ class Solution {
         final Scanner scanner = new Scanner(file);
         final String input = scanner.nextLine();
         scanner.close();
-        // file.close(); // TODO: Finnes denne metoden?
         return input;
 
     }
