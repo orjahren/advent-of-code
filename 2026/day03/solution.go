@@ -96,18 +96,21 @@ func solve(grid Grid) int {
 func main() {
 	println("2026 3")
 
-	var fileNames = []string{"examples-1/example",
-		"examples-1/example2",
-		"examples-1/example3",
-		"examples-1/example4",
-		"examples-2/example",
-		"examples-2/example2",
-		"examples-2/example3",
-		"examples-2/example4",
-		"examples-5/example",
-		"examples-30/example",
-	}
+	/*
+		var fileNames = []string{"examples-1/example",
+			"examples-1/example2",
+			"examples-1/example3",
+			"examples-1/example4",
+			"examples-2/example",
+			"examples-2/example2",
+			"examples-2/example3",
+			"examples-2/example4",
+			"examples-5/example",
+			"examples-30/example",
+		}
+	*/
 	// var fileNames = []string{"examples-1/example"}
+	var fileNames = []string{"input"}
 
 	for _, fileName := range fileNames {
 		println("---------- Løser " + fileName)
