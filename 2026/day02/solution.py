@@ -1,4 +1,4 @@
-SEQUENCE = ["r", "o", "y", "g", "b", "v"]
+from functools import cmp_to_key
 
 dist_map = {
     "r": {"r": 6, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5},
@@ -10,7 +10,7 @@ dist_map = {
 }
 
 
-def solve(program: str, sequence=SEQUENCE) -> int:
+def solve_p1(program: str) -> int:
     result = 0
     current_char = "r"
     for instruction in program:
@@ -19,9 +19,31 @@ def solve(program: str, sequence=SEQUENCE) -> int:
     return result
 
 
+def my_sorter(x, y):
+    print(x, y, dist_map[x][y])
+    return dist_map[x][y]
+
+
+def solve_p2(program: str) -> int:
+
+    # TODO: Burde bruke en deque for å poppe i konstant tid?
+    arr = list(program)
+    # arr.sort(key=lambda x, y: dist_map[x][y])
+    print("Unsorted:", arr)
+    arr.sort(key=cmp_to_key(my_sorter))
+    print("Sorted:", arr)
+
+    return solve_p1(program)
+
+
+def solve(program: str) -> (int, int):
+    return solve_p1(program), solve_p2(program)
+
+
 if __name__ == "__main__":
 
-    test_files = ["example", "demo1", "demo2", "demo3", "input"]
+    test_files = ["example", "demo1", "demo2", "demo3", "demo4", "demo5"]  # , "input"]
+    # test_files = ["example", "demo1", "demo2", "demo3", "input"]
 
     for test_file in test_files:
         with open(test_file, "r") as f:
@@ -29,5 +51,6 @@ if __name__ == "__main__":
 
             print("Program:", program)
 
-            ans = solve(program)
-            print("\tans:", ans)
+            p1, p2 = solve(program)
+            print("\tp1:", p1)
+            print("\tp2:", p2)
