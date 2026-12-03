@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -11,18 +12,9 @@ type Grid struct {
 	chars [][]rune
 }
 
-func check(e error) {
-	if e != nil {
-		panic(e)
-	}
-}
-
 func getGridFromInput(fileName string) Grid {
-	dat, err := os.ReadFile(fileName)
-	check(err)
-	stringified := string(dat)
-	spl := strings.Split(stringified, "\n")
-	charMatrix := make([][]rune, 0)
+	dat, _ := os.ReadFile(fileName)
+	spl, charMatrix := strings.Split(string(dat), "\n"), make([][]rune, 0)
 	for _, line := range spl {
 		stripped := strings.TrimSuffix(line, "\n")
 		stripped = strings.TrimSpace(stripped)
@@ -30,17 +22,8 @@ func getGridFromInput(fileName string) Grid {
 		if len(arr) > 0 {
 			charMatrix = append(charMatrix, arr)
 		}
-
 	}
 	return Grid{x: len(charMatrix), y: len(charMatrix[0]), chars: charMatrix}
-}
-
-func allCharsMatch(chars ...rune) bool {
-	isGood := true
-	for _, char := range chars {
-		isGood = isGood && char == '#'
-	}
-	return isGood
 }
 
 func isValidAndHash(grid Grid, x, y int) bool {
@@ -51,31 +34,20 @@ func isValidAndHash(grid Grid, x, y int) bool {
 }
 
 func solve(grid Grid) (int, int) {
-
-	p1 := 0
-	p2 := 0
-
+	p1, p2 := 0, 0
 	for x := range grid.x {
 		for y := range grid.y {
 			char := grid.chars[x][y]
 			if char == '#' {
-
-				for dist := range grid.x { // TODO: Bør sjekke max av x/y? Kan man anata de alltid er like?
-
-					dist++ // TODO: HACK: Vi kan ikke bruke 0 som dist
-
-					var a, b, c, d rune
-
+				for dist := 1; dist < grid.x; dist++ {
 					wouldCrashByBounds := x+dist >= grid.x || y+dist >= grid.y
 					if !wouldCrashByBounds {
-
-						a = grid.chars[x][y] // char
-						b = grid.chars[x+dist][y]
-						c = grid.chars[x][y+dist]
-						d = grid.chars[x+dist][y+dist]
-
-						// if !slices.Contains([]rune{a, b, c, d}, '.') {
-						if allCharsMatch(a, b, c, d) {
+						if !slices.Contains([]rune{
+							grid.chars[x][y], // char
+							grid.chars[x+dist][y],
+							grid.chars[x][y+dist],
+							grid.chars[x+dist][y+dist],
+						}, '.') {
 							p1++
 						}
 					}
@@ -112,7 +84,6 @@ func solve(grid Grid) (int, int) {
 func main() {
 	var fileNames = []string{"input"}
 	for _, fileName := range fileNames {
-		println("---------- Løser " + fileName)
 		grid := getGridFromInput(fileName)
 		p1, p2 := solve(grid)
 		fmt.Println("p1: ", p1)
