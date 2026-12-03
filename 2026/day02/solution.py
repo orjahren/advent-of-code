@@ -19,21 +19,34 @@ def solve_p1(program: str) -> int:
     return result
 
 
-def my_sorter(x, y):
-    print(x, y, dist_map[x][y])
-    return dist_map[x][y]
+def get_furthest_char_from(current_char, available_chars):
+    return max(available_chars, key=lambda x: dist_map[current_char][x])
+
+
+def get_char_and_max_distance_to(y):
+    char = max(dist_map.keys(), key=lambda x: dist_map[x][y])
+    return char, dist_map[char][y]
 
 
 def solve_p2(program: str) -> int:
 
-    # TODO: Burde bruke en deque for å poppe i konstant tid?
-    arr = list(program)
-    # arr.sort(key=lambda x, y: dist_map[x][y])
-    print("Unsorted:", arr)
-    arr.sort(key=cmp_to_key(my_sorter))
-    print("Sorted:", arr)
+    possible_programs = []
+    possible_starts = dist_map.keys()
+    for start in possible_starts:
+        # TODO: Burde bruke annen datastruktur for å poppe i konstant tid?
+        # possible_program = [start]
+        possible_program = []
+        local = list(program)
+        while len(local) > 0:
+            most_distant_char = get_furthest_char_from(start, local)
+            possible_program.append(most_distant_char)
+            local.remove(most_distant_char)
+            start = most_distant_char  # update position
+        possible_programs.append(possible_program)
 
-    return solve_p1(program)
+        print(f"{possible_program} -> {solve_p1(possible_program)}")
+
+    return max([solve_p1(program) for program in possible_programs])
 
 
 def solve(program: str) -> (int, int):
@@ -42,8 +55,18 @@ def solve(program: str) -> (int, int):
 
 if __name__ == "__main__":
 
-    test_files = ["example", "demo1", "demo2", "demo3", "demo4", "demo5"]  # , "input"]
+    test_files = [
+        "example",
+        "demo1",
+        "demo2",
+        "demo3",
+        "demo4",
+        "demo5",
+        "demo6",
+    ]  # , "input"]
     # test_files = ["example", "demo1", "demo2", "demo3", "input"]
+
+    test_files = ["input"]
 
     for test_file in test_files:
         with open(test_file, "r") as f:
