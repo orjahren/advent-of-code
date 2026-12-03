@@ -1,5 +1,3 @@
-from functools import cmp_to_key
-
 dist_map = {
     "r": {"r": 6, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5},
     "o": {"r": 5, "o": 6, "y": 1, "g": 2, "b": 3, "v": 4},
@@ -19,61 +17,36 @@ def solve_p1(program: str) -> int:
     return result
 
 
-def get_furthest_char_from(current_char, available_chars):
-    return max(available_chars, key=lambda x: dist_map[current_char][x])
-
-
-def get_char_and_max_distance_to(y):
-    char = max(dist_map.keys(), key=lambda x: dist_map[x][y])
-    return char, dist_map[char][y]
-
-
-def solve_p2(program: str) -> int:
-
+def solve_p2(program: list[str]) -> int:
     possible_programs = []
-    possible_starts = dist_map.keys()
-    for start in possible_starts:
-        # TODO: Burde bruke annen datastruktur for å poppe i konstant tid?
-        # possible_program = [start]
+    for char in dist_map.keys():
         possible_program = []
-        local = list(program)
-        while len(local) > 0:
-            most_distant_char = get_furthest_char_from(start, local)
+        while len(program) > 0:
+            most_distant_char = max(program, key=lambda x: dist_map[char][x])
             possible_program.append(most_distant_char)
-            local.remove(most_distant_char)
-            start = most_distant_char  # update position
+            program.remove(most_distant_char)
+            char = most_distant_char
         possible_programs.append(possible_program)
-
-        print(f"{possible_program} -> {solve_p1(possible_program)}")
-
-    return max([solve_p1(program) for program in possible_programs])
+    return max(map(solve_p1, possible_programs))
 
 
-def solve(program: str) -> (int, int):
-    return solve_p1(program), solve_p2(program)
+test_files = [
+    "example",
+    "demo1",
+    "demo2",
+    "demo3",
+    "demo4",
+    "demo5",
+    "demo6",
+    "input",
+]
 
+for test_file in test_files:
+    with open(test_file, "r") as f:
+        program = f.readline().strip()
 
-if __name__ == "__main__":
+        print("Program:", program)
 
-    test_files = [
-        "example",
-        "demo1",
-        "demo2",
-        "demo3",
-        "demo4",
-        "demo5",
-        "demo6",
-    ]  # , "input"]
-    # test_files = ["example", "demo1", "demo2", "demo3", "input"]
-
-    test_files = ["input"]
-
-    for test_file in test_files:
-        with open(test_file, "r") as f:
-            program = f.readline().strip()
-
-            print("Program:", program)
-
-            p1, p2 = solve(program)
-            print("\tp1:", p1)
-            print("\tp2:", p2)
+        p1, p2 = solve_p1(program), solve_p2(list(program))
+        print("\tp1:", p1)
+        print("\tp2:", p2)
