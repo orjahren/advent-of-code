@@ -34,49 +34,64 @@ func isValidAndHash(grid Grid, x, y int) bool {
 }
 
 func solve(grid Grid) (int, int) {
-	p1, p2 := 0, 0
+	p1Ch, p2Ch, nExpectedNumbers := make(chan int), make(chan int), 0
+
 	for x := range grid.x {
 		for y := range grid.y {
 			char := grid.chars[x][y]
 			if char == '#' {
-				for dist := 1; dist < grid.x; dist++ {
-					wouldCrashByBounds := x+dist >= grid.x || y+dist >= grid.y
-					if !wouldCrashByBounds {
-						if !slices.Contains([]rune{
-							grid.chars[x][y], // char
-							grid.chars[x+dist][y],
-							grid.chars[x][y+dist],
-							grid.chars[x+dist][y+dist],
-						}, '.') {
-							p1++
+				nExpectedNumbers++
+				go (func() {
+					localP1, localP2 := 0, 0
+					for dist := 1; dist < grid.x; dist++ {
+						wouldCrashByBounds := x+dist >= grid.x || y+dist >= grid.y
+						if !wouldCrashByBounds {
+							if !slices.Contains([]rune{
+								grid.chars[x][y], // char
+								grid.chars[x+dist][y],
+								grid.chars[x][y+dist],
+								grid.chars[x+dist][y+dist],
+							}, '.') {
+								localP1++
+							}
 						}
 					}
-				}
 
-				// p2: Se etter squares med rotasjon
-				// p2: All squares (both non-rotated when dy == 0, and rotated when dy > 0)
-				// Restricting dx > 0 and dy >= 0 ensures each square is counted from its
-				// unique top-left-most corner, preventing duplicates.
-				for dx := 1; x+dx < grid.x; dx++ {
-					for dy := 0; y+dy < grid.y; dy++ {
-						// Corner B: (x + dx, y + dy)
-						if grid.chars[x+dx][y+dy] != '#' {
-							continue
-						}
+					// p2: Se etter squares med rotasjon
+					// p2: All squares (both non-rotated when dy == 0, and rotated when dy > 0)
+					// Restricting dx > 0 and dy >= 0 ensures each square is counted from its
+					// unique top-left-most corner, preventing duplicates.
+					for dx := 1; x+dx < grid.x; dx++ {
+						for dy := 0; y+dy < grid.y; dy++ {
+							// Corner B: (x + dx, y + dy)
+							if grid.chars[x+dx][y+dy] != '#' {
+								continue
+							}
 
-						// Rotate vector (dx, dy) 90° clockwise -> (dy, -dx)
-						// Corner C = B + (dy, -dx)
-						// Corner D = A + (dy, -dx)
-						cx, cy := x+dx+dy, y+dy-dx
-						dx2, dy2 := x+dy, y-dx
+							// Rotate vector (dx, dy) 90° clockwise -> (dy, -dx)
+							// Corner C = B + (dy, -dx)
+							// Corner D = A + (dy, -dx)
+							cx, cy := x+dx+dy, y+dy-dx
+							dx2, dy2 := x+dy, y-dx
 
-						if isValidAndHash(grid, cx, cy) && isValidAndHash(grid, dx2, dy2) {
-							p2++
+							if isValidAndHash(grid, cx, cy) && isValidAndHash(grid, dx2, dy2) {
+								localP2++
+							}
 						}
 					}
-				}
+
+					p1Ch <- localP1
+					p2Ch <- localP2
+				})()
 			}
 		}
+	}
+
+	p1, p2 := 0, 0
+	for range nExpectedNumbers {
+		p1 += <-p1Ch
+		p2 += <-p2Ch
+
 	}
 	return p1, p2
 }
