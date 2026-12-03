@@ -52,9 +52,17 @@ func allCharsMatch(chars []rune) bool {
 	return isGood
 }
 
-func solve(grid Grid) int {
+func isValidAndHash(grid Grid, x, y int) bool {
+	if x < 0 || x >= grid.x || y < 0 || y >= grid.y {
+		return false
+	}
+	return grid.chars[x][y] == '#'
+}
 
-	res := 0
+func solve(grid Grid) (int, int) {
+
+	p1 := 0
+	p2 := 0
 
 	for x := range grid.x {
 		for y := range grid.y {
@@ -80,17 +88,40 @@ func solve(grid Grid) int {
 
 						// if !slices.Contains([]rune{a, b, c, d}, '.') {
 						if allCharsMatch([]rune{a, b, c, d}) {
-							fmt.Println("Fant treff fra ", gridPos(x, y), " med dist ", dist)
-							fmt.Println((string([]rune{a, b, c, d})))
-							res++
+							fmt.Println("[non rotated] Fant treff fra ", gridPos(x, y), " med dist ", dist)
+							// fmt.Println((string([]rune{a, b, c, d})))
+							p1++
 
+						}
+					}
+				}
+
+				// p2: Se etter squares med rotasjon
+				// p2: All squares (both non-rotated when dy == 0, and rotated when dy > 0)
+				// Restricting dx > 0 and dy >= 0 ensures each square is counted from its
+				// unique top-left-most corner, preventing duplicates.
+				for dx := 1; x+dx < grid.x; dx++ {
+					for dy := 0; y+dy < grid.y; dy++ {
+						// Corner B: (x + dx, y + dy)
+						if grid.chars[x+dx][y+dy] != '#' {
+							continue
+						}
+
+						// Rotate vector (dx, dy) 90° clockwise -> (dy, -dx)
+						// Corner C = B + (dy, -dx)
+						// Corner D = A + (dy, -dx)
+						cx, cy := x+dx+dy, y+dy-dx
+						dx2, dy2 := x+dy, y-dx
+
+						if isValidAndHash(grid, cx, cy) && isValidAndHash(grid, dx2, dy2) {
+							p2++
 						}
 					}
 				}
 			}
 		}
 	}
-	return res
+	return p1, p2
 }
 
 func main() {
@@ -117,8 +148,10 @@ func main() {
 		grid := getGridFromInput(fileName)
 		print("Grid: ")
 		fmt.Println(grid)
-		ans := solve(grid)
-		fmt.Println("Ans: ", ans)
+		p1, p2 := solve(grid)
+		fmt.Println("p1: ", p1)
+		fmt.Println("p2: ", p2)
+		// p2 too high: 2440
 
 	}
 }
