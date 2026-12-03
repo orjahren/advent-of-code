@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"os"
-	"slices"
 	"strings"
 )
 
@@ -41,6 +40,18 @@ func getGridFromInput(fileName string) Grid {
 
 }
 
+func gridPos(x, y int) string {
+	return fmt.Sprint("{", x, ", ", y, "} ")
+}
+
+func allCharsMatch(chars []rune) bool {
+	isGood := true
+	for _, char := range chars {
+		isGood = isGood && char == '#'
+	}
+	return isGood
+}
+
 func solve(grid Grid) int {
 
 	res := 0
@@ -49,9 +60,13 @@ func solve(grid Grid) int {
 		for y := range grid.y {
 			char := grid.chars[x][y]
 
+			// println("Sjekker " + gridPos(x, y))
+
 			if char == '#' {
 
 				for dist := range grid.x { // TODO: Bør sjekke max av x/y? Kan man anata de alltid er like?
+
+					dist++ // TODO: HACK: Vi kan ikke bruke 0 som dist
 
 					var a, b, c, d rune
 
@@ -63,13 +78,14 @@ func solve(grid Grid) int {
 						c = grid.chars[x][y+dist]
 						d = grid.chars[x+dist][y+dist]
 
-						if !slices.Contains([]rune{a, b, c, d}, '.') {
-							fmt.Println("Fant treff fra {", x, ", ", y, "} ")
+						// if !slices.Contains([]rune{a, b, c, d}, '.') {
+						if allCharsMatch([]rune{a, b, c, d}) {
+							fmt.Println("Fant treff fra ", gridPos(x, y), " med dist ", dist)
+							fmt.Println((string([]rune{a, b, c, d})))
 							res++
 
 						}
 					}
-
 				}
 			}
 		}
@@ -80,7 +96,18 @@ func solve(grid Grid) int {
 func main() {
 	println("2026 3")
 
-	var fileNames = []string{"examples-1/example", "examples-1/example2"}
+	var fileNames = []string{"examples-1/example",
+		"examples-1/example2",
+		"examples-1/example3",
+		"examples-1/example4",
+		"examples-2/example",
+		"examples-2/example2",
+		"examples-2/example3",
+		"examples-2/example4",
+		"examples-5/example",
+		"examples-30/example",
+	}
+	// var fileNames = []string{"examples-1/example"}
 
 	for _, fileName := range fileNames {
 		println("---------- Løser " + fileName)
