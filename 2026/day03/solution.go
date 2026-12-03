@@ -21,9 +21,7 @@ func getGridFromInput(fileName string) Grid {
 	dat, err := os.ReadFile(fileName)
 	check(err)
 	stringified := string(dat)
-	// fmt.Println(stringified)
 	spl := strings.Split(stringified, "\n")
-	// fmt.Println(spl)
 	charMatrix := make([][]rune, 0)
 	for _, line := range spl {
 		stripped := strings.TrimSuffix(line, "\n")
@@ -34,17 +32,10 @@ func getGridFromInput(fileName string) Grid {
 		}
 
 	}
-
-	// fmt.Println(charMatrix)
 	return Grid{x: len(charMatrix), y: len(charMatrix[0]), chars: charMatrix}
-
 }
 
-func gridPos(x, y int) string {
-	return fmt.Sprint("{", x, ", ", y, "} ")
-}
-
-func allCharsMatch(chars []rune) bool {
+func allCharsMatch(chars ...rune) bool {
 	isGood := true
 	for _, char := range chars {
 		isGood = isGood && char == '#'
@@ -67,9 +58,6 @@ func solve(grid Grid) (int, int) {
 	for x := range grid.x {
 		for y := range grid.y {
 			char := grid.chars[x][y]
-
-			// println("Sjekker " + gridPos(x, y))
-
 			if char == '#' {
 
 				for dist := range grid.x { // TODO: Bør sjekke max av x/y? Kan man anata de alltid er like?
@@ -87,11 +75,8 @@ func solve(grid Grid) (int, int) {
 						d = grid.chars[x+dist][y+dist]
 
 						// if !slices.Contains([]rune{a, b, c, d}, '.') {
-						if allCharsMatch([]rune{a, b, c, d}) {
-							fmt.Println("[non rotated] Fant treff fra ", gridPos(x, y), " med dist ", dist)
-							// fmt.Println((string([]rune{a, b, c, d})))
+						if allCharsMatch(a, b, c, d) {
 							p1++
-
 						}
 					}
 				}
@@ -125,33 +110,12 @@ func solve(grid Grid) (int, int) {
 }
 
 func main() {
-	println("2026 3")
-
-	/*
-		var fileNames = []string{"examples-1/example",
-			"examples-1/example2",
-			"examples-1/example3",
-			"examples-1/example4",
-			"examples-2/example",
-			"examples-2/example2",
-			"examples-2/example3",
-			"examples-2/example4",
-			"examples-5/example",
-			"examples-30/example",
-		}
-	*/
-	// var fileNames = []string{"examples-1/example"}
 	var fileNames = []string{"input"}
-
 	for _, fileName := range fileNames {
 		println("---------- Løser " + fileName)
 		grid := getGridFromInput(fileName)
-		print("Grid: ")
-		fmt.Println(grid)
 		p1, p2 := solve(grid)
 		fmt.Println("p1: ", p1)
 		fmt.Println("p2: ", p2)
-		// p2 too high: 2440
-
 	}
 }
