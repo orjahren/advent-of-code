@@ -48,7 +48,7 @@ int longestRepSubseq(string &s)
 
 int getMinimalCostToPrintFragment(string &incompleteBarcode)
 {
-    cout << "Skal finnes løsning for " << incompleteBarcode << endl
+    cout << "Skal finne løsning for " << incompleteBarcode << endl
          << "{ ";
     for (char c : incompleteBarcode)
     {
@@ -66,7 +66,7 @@ int getMinimalCostToPrintFragment(string &incompleteBarcode)
 
     if (dense.size() == 0)
     {
-        // return 1;
+        return 1;
     }
 
     string stringifiedDense(dense.begin(), dense.end());
@@ -94,8 +94,9 @@ int main()
     {
         int cost = getMinimalCostToPrintFragment(barcode);
         cout << barcode << " -> " << cost << endl;
+        cout << endl;
         p1 += cost;
     }
     cout << "p1: " << p1 << endl;
-    // Too low: 5109
+    // Too low: 5109, 5833
 }
