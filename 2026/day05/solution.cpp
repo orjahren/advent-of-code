@@ -54,109 +54,52 @@ string decToOct(const string &dec)
     oss << oct << n; // number -> octal string
     return oss.str();
 }
+void normalize(string &d)
+{
+    size_t p = d.find_first_not_of('0');
+    d = (p == string::npos) ? "0" : d.substr(p);
+}
 
 ll listOfButtonsToValue(const vector<string> &buttons)
 {
-    // cout << "Skal finne verdi for vec " << vecToString(buttons) << endl;
-    string digits;
-    for (string button : buttons)
+    string digits = "0";
+    for (const string &button : buttons)
     {
         size_t opPos;
-
-        // *A
-        if ((opPos = button.find("*")) != string::npos)
+        if (button.find('*') != string::npos)
         {
-            // cout << "Fant * på pos " << opPos << endl;
-            if (digits.size() > 0)
-            {
-
-                string local(button);
-                // cout << "ButtoN:" << button << endl;
-                // cout << "Første local: " << local << endl;
-                local.erase(0, 2);
-                // cout << "Local etter første sletting: " << local << endl;
-
-                local.erase(local.size() - 1);
-                // cout << local << endl;
-                int arg = stoi(local);
-                int num = stoi(digits);
-                int res = num * arg;
-                digits = to_string(res);
-            }
+            ll arg = stoll(button.substr(2, button.size() - 3));
+            digits = to_string(stoll(digits) * arg);
         }
-        // /A
-        else if ((opPos = button.find("/")) != string::npos)
+        else if (button.find('/') != string::npos)
         {
-            // cout << "Fant / på pos " << opPos << endl;
-            if (digits.size() > 0)
-            {
-                string local(button);
-                local.erase(0, 2);
-                local.erase(local.size() - 1);
-                int arg = stoi(local);
-                int num = stoi(digits);
-                int res = num / arg;
-                digits = to_string(res);
-            }
+            ll arg = stoll(button.substr(2, button.size() - 3));
+            digits = to_string(stoll(digits) / arg);
         }
-        // A->B
         else if ((opPos = button.find("->")) != string::npos)
         {
-            cout << "digits før substitution: " << digits << endl;
-            // cout << "Fant -> på pos " << opPos << endl;
-
-            // TODO: Tror denne logikken er feil fordi det andre argumentet er lengde på substingen, og ikke slutt-index
-            string extractedDigitsA = button.substr(1, opPos - 1);
-            string extractedDigitsB = button.substr(opPos + 2, button.size() - opPos - 3);
-
-            cout << extractedDigitsA << ", " << extractedDigitsB << endl;
-            // Source - https://stackoverflow.com/a/20412841
-            // Posted by Vlad from Moscow
-            // Retrieved 2026-12-05, License - CC BY-SA 3.0
-
-            string::size_type n = 0;
-            while ((n = digits.find(extractedDigitsA, n)) != std::string::npos)
+            string A = button.substr(1, opPos - 1);
+            string B = button.substr(opPos + 2, button.size() - opPos - 3);
+            if (!A.empty())
             {
-                digits.replace(n, extractedDigitsB.size(), extractedDigitsB);
-                n += extractedDigitsB.size();
-            }
-            cout << "digits *ETTER* substitution: " << digits << endl;
-        }
-        // oct
-        else if ((opPos = button.find("oct")) != string::npos)
-        {
-            // cout << "Fant oct på pos " << opPos << endl;
-            if (digits.size() > 0)
-            {
-                string octal = decToOct(digits);
-                digits = octal;
+                size_t n = 0;
+                while ((n = digits.find(A, n)) != string::npos)
+                {
+                    digits.replace(n, A.size(), B);
+                    n += B.size();
+                }
             }
         }
-        // bksp
-        else if ((opPos = button.find("bksp")) != string::npos)
-        {
-            // cout << "Fant bksp på pos " << opPos << endl;
-            // Source - https://stackoverflow.com/a/23834717
-            // Posted by Cameron, modified by community. See post 'Timeline' for change history
-            // Retrieved 2026-12-05, License - CC BY-SA 3.0
-
-            // :shrug:
-            if (digits.size() > 0)
-                digits.erase(digits.size() - 1);
-        }
-        // Tall, fallback/baseline
+        else if (button.find("oct") != string::npos)
+            digits = decToOct(digits);
+        else if (button.find("bksp") != string::npos)
+            digits.pop_back(); // "0" -> "" -> normalized to "0" below
         else
-        {
-            // Source - https://stackoverflow.com/a/23834717
-            // Posted by Cameron, modified by community. See post 'Timeline' for change history
-            // Retrieved 2026-12-05, License - CC BY-SA 3.0
+            digits += button.substr(1, button.size() - 2);
 
-            string extractedDigits = button.substr(1, button.size() - 2);
-            // cout << "Hentet tallet " << extractedDigits << " fra " << button << endl;
-            digits += extractedDigits;
-        }
+        normalize(digits);
     }
-    return digits.size() > 0 ? stoll(digits) : 0;
+    return stoll(digits);
 }
 
 int main()
