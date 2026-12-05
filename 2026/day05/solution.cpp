@@ -26,8 +26,8 @@ void generate(const vector<string> &buttons,
 
     for (size_t i = 0; i < buttons.size(); ++i)
     {
-        if (used[i])
-            continue; // remove this line to allow repeats
+        // if (used[i])
+        // continue; // remove this line to allow repeats
         used[i] = true;
         current.push_back(buttons[i]);
 
@@ -57,7 +57,7 @@ string decToOct(const string &dec)
 
 ll listOfButtonsToValue(const vector<string> &buttons)
 {
-    cout << "Skal finne verdi for vec " << vecToString(buttons) << endl;
+    // cout << "Skal finne verdi for vec " << vecToString(buttons) << endl;
     string digits;
     for (string button : buttons)
     {
@@ -66,18 +66,18 @@ ll listOfButtonsToValue(const vector<string> &buttons)
         // *A
         if ((opPos = button.find("*")) != string::npos)
         {
-            cout << "Fant * på pos " << opPos << endl;
+            // cout << "Fant * på pos " << opPos << endl;
             if (digits.size() > 0)
             {
 
                 string local(button);
-                cout << "ButtoN:" << button << endl;
-                cout << "Første local: " << local << endl;
+                // cout << "ButtoN:" << button << endl;
+                // cout << "Første local: " << local << endl;
                 local.erase(0, 2);
-                cout << "Local etter første sletting: " << local << endl;
+                // cout << "Local etter første sletting: " << local << endl;
 
                 local.erase(local.size() - 1);
-                cout << local << endl;
+                // cout << local << endl;
                 int arg = stoi(local);
                 int num = stoi(digits);
                 int res = num * arg;
@@ -87,7 +87,7 @@ ll listOfButtonsToValue(const vector<string> &buttons)
         // /A
         else if ((opPos = button.find("/")) != string::npos)
         {
-            cout << "Fant / på pos " << opPos << endl;
+            // cout << "Fant / på pos " << opPos << endl;
             if (digits.size() > 0)
             {
                 string local(button);
@@ -102,7 +102,8 @@ ll listOfButtonsToValue(const vector<string> &buttons)
         // A->B
         else if ((opPos = button.find("->")) != string::npos)
         {
-            cout << "Fant -> på pos " << opPos << endl;
+            cout << "digits før substitution: " << digits << endl;
+            // cout << "Fant -> på pos " << opPos << endl;
 
             // TODO: Tror denne logikken er feil fordi det andre argumentet er lengde på substingen, og ikke slutt-index
             string extractedDigitsA = button.substr(1, opPos - 1);
@@ -114,16 +115,17 @@ ll listOfButtonsToValue(const vector<string> &buttons)
             // Retrieved 2026-12-05, License - CC BY-SA 3.0
 
             string::size_type n = 0;
-            while ((n = button.find(extractedDigitsA, n)) != std::string::npos)
+            while ((n = digits.find(extractedDigitsA, n)) != std::string::npos)
             {
-                button.replace(n, extractedDigitsB.size(), extractedDigitsB);
+                digits.replace(n, extractedDigitsB.size(), extractedDigitsB);
                 n += extractedDigitsB.size();
             }
+            cout << "digits *ETTER* substitution: " << digits << endl;
         }
         // oct
         else if ((opPos = button.find("oct")) != string::npos)
         {
-            cout << "Fant oct på pos " << opPos << endl;
+            // cout << "Fant oct på pos " << opPos << endl;
             if (digits.size() > 0)
             {
                 string octal = decToOct(digits);
@@ -133,7 +135,7 @@ ll listOfButtonsToValue(const vector<string> &buttons)
         // bksp
         else if ((opPos = button.find("bksp")) != string::npos)
         {
-            cout << "Fant bksp på pos " << opPos << endl;
+            // cout << "Fant bksp på pos " << opPos << endl;
             // Source - https://stackoverflow.com/a/23834717
             // Posted by Cameron, modified by community. See post 'Timeline' for change history
             // Retrieved 2026-12-05, License - CC BY-SA 3.0
@@ -150,7 +152,7 @@ ll listOfButtonsToValue(const vector<string> &buttons)
             // Retrieved 2026-12-05, License - CC BY-SA 3.0
 
             string extractedDigits = button.substr(1, button.size() - 2);
-            cout << "Hentet tallet " << extractedDigits << " fra " << button << endl;
+            // cout << "Hentet tallet " << extractedDigits << " fra " << button << endl;
             digits += extractedDigits;
         }
     }
@@ -171,12 +173,32 @@ int main()
     auto permutations = generatePermutationsOfMaxLen(buttons);
     cout << "Permutations (" << permutations.size() << "):" << endl;
 
-    long long p1 = 0;
+    vector<int> vocabulary;
+
     for (const auto &permutation : permutations)
     {
         int val = listOfButtonsToValue(permutation);
-        cout << vecToString(permutation) << " -> " << val << endl;
-        p1 += val;
+        if (val != 0)
+        {
+
+            cout << vecToString(permutation) << " -> " << val << endl;
+            vocabulary.push_back(val);
+        }
     }
+    long long p1 = 0;
+    unordered_set<int> seen;
+    cout << "Lagbare numre: ";
+    sort(vocabulary.begin(), vocabulary.end());
+    for (int num : vocabulary)
+    {
+        if (seen.find(num) == seen.end())
+        {
+            cout << num << ", ";
+            seen.insert(num);
+            p1 += num;
+        }
+    }
+    cout << endl;
     cout << "p1: " << p1 << endl;
+    // 15870 too low
 }
